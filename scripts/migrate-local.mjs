@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, statSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -53,21 +53,60 @@ if (process.env.NODE_ENV !== 'production' && looksLikeProductionDatabase(databas
   process.exit(1);
 }
 
-function quoteArg(value) {
-  return `"${value.replace(/"/g, '\\"')}"`;
+/**
+ * Splits a migration file into statements: `--` comments are dropped and `;` ends a statement
+ * only outside a quoted string or identifier.
+ */
+function splitSqlStatements(sql) {
+  const statements = [];
+  let current = '';
+  let quote = null;
+  for (let i = 0; i < sql.length; i += 1) {
+    const char = sql[i];
+    if (quote) {
+      current += char;
+      if (char === quote) {
+        if (sql[i + 1] === quote) { current += sql[i + 1]; i += 1; } else quote = null;
+      }
+      continue;
+    }
+    if (char === '-' && sql[i + 1] === '-') {
+      while (i < sql.length && sql[i] !== '\n') i += 1;
+      current += '\n';
+      continue;
+    }
+    if (char === "'" || char === '"' || char === '`') { quote = char; current += char; continue; }
+    if (char === ';') {
+      if (current.trim()) statements.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += char;
+  }
+  if (current.trim()) statements.push(current.trim());
+  return statements;
 }
 
-function executeMigration(file) {
-  // --schema (not --url) so this resolves the sqlite file exactly like the generated Prisma
-  // Client does (relative to prisma/schema.prisma) — a bare --url override resolves relative to
-  // the current working directory instead, silently targeting a different, empty database file.
-  // shell: true with a manually quoted command string — spawning the npx/npx.cmd wrapper via an
-  // args array throws EINVAL on Windows, particularly with a path containing spaces such as this
-  // project's own directory, and shell:true alone does not quote array args for cmd.exe.
-  const args = ['prisma', 'db', 'execute', '--file', quoteArg(file), '--schema', quoteArg(resolve('prisma', 'schema.prisma'))];
-  const result = spawnSync(`${command} ${args.join(' ')}`, { stdio: 'inherit', shell: true, env: process.env });
-  if (result.error) { console.error(`Failed to run prisma db execute for ${file}:`, result.error); process.exit(1); }
-  if (result.status !== 0) process.exit(result.status ?? 1);
+/**
+ * Applies one migration file through Prisma Client rather than the Prisma CLI.
+ *
+ * `prisma db execute` spawns Prisma's separate schema-engine binary, and Hostinger's build
+ * environment refuses to execute it (spawn EACCES), which aborted the first deploy that had a
+ * migration pending. Prisma Client uses the query-engine library the running app already loads, so
+ * it works wherever the app works. connection_limit=1 keeps every statement — including the
+ * per-connection PRAGMA foreign_keys switches in 0009 — on the same SQLite connection, in order.
+ * The absolute file path targets exactly the database the CLI would have resolved via the schema.
+ */
+async function executeMigration(file) {
+  const client = new PrismaClient({ datasources: { db: { url: `file:${databaseFile}?connection_limit=1` } } });
+  try {
+    for (const statement of splitSqlStatements(readFileSync(file, 'utf8'))) await client.$executeRawUnsafe(statement);
+  } catch (error) {
+    console.error(`Failed to apply ${file}:`, error);
+    await client.$disconnect();
+    process.exit(1);
+  }
+  await client.$disconnect();
 }
 
 if (!databaseUrl.startsWith('file:')) {
@@ -156,7 +195,7 @@ async function pendingMigrations(client) {
 }
 if (!existsSync(databaseFile)) {
   console.log(`No database at ${databaseFile} — applying the full migration history to create it.`);
-  for (const name of migrationNames) executeMigration(resolve(migrationRoot, name, 'migration.sql'));
+  for (const name of migrationNames) await executeMigration(resolve(migrationRoot, name, 'migration.sql'));
   const created = new PrismaClient();
   const missing = (await pendingMigrations(created)).map((check) => check.prefix);
   await created.$disconnect();
@@ -194,7 +233,7 @@ console.log(`Backup written to ${backupFile} (${statSync(backupFile).size} bytes
 for (const check of pending) {
   const migrationName = migrationNames.find((name) => name.startsWith(check.prefix));
   console.log(`==> Applying ${migrationName} (${check.summary})`);
-  executeMigration(resolve(migrationRoot, migrationName, 'migration.sql'));
+  await executeMigration(resolve(migrationRoot, migrationName, 'migration.sql'));
 }
 
 const verifier = new PrismaClient();
