@@ -73,11 +73,22 @@ export function getServiceVisual(slug?: string): PropertyVisual {
   return defaultPropertyVisual;
 }
 
-export function PublicPageHero({ eyebrow, title, intro, image, imagePosition = 'center 38%' }: { eyebrow: string; title: string; intro: string; image: PropertyVisual; imagePosition?: string }) {
-  return <section className="page-hero page-hero-underlay">
-    <Image className="page-hero-image" src={image.src} alt={image.alt} fill sizes="100vw" style={{ objectPosition: imagePosition }} />
-    <div className="page-hero-overlay" aria-hidden="true" />
-    <div className="container page-hero-content"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{intro}</p></div>
+/**
+ * Inner-page hero: a calm, light header with breadcrumbs and the page image in a soft rounded
+ * frame, instead of white text over a darkened photo.
+ */
+export function PublicPageHero({ eyebrow, title, intro, image, imagePosition = 'center 38%', crumb, children }: { eyebrow: string; title: string; intro: string; image: PropertyVisual; imagePosition?: string; crumb?: string; children?: React.ReactNode }) {
+  return <section className="page-hero">
+    <div className="container page-hero-split">
+      <div>
+        <ol className="breadcrumbs" aria-label="Breadcrumb"><li><Link href="/">Home</Link></li><li aria-current="page">{crumb ?? eyebrow}</li></ol>
+        <p className="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        <p className="page-hero-intro">{intro}</p>
+        {children}
+      </div>
+      <div className="page-hero-photo"><Image src={image.src} alt={image.alt} fill priority sizes="(max-width: 1000px) 100vw, 45vw" style={{ objectPosition: imagePosition }} /></div>
+    </div>
   </section>;
 }
 
@@ -97,10 +108,10 @@ export function ButtonLink({ href, children, secondary = false, small = false }:
   return <Link href={href} className={`button ${secondary ? 'button-secondary' : 'button-primary'} ${small ? 'button-small' : ''}`}>{children}</Link>;
 }
 
-export function ServiceCard({ service }: { service: { slug: string; title: string; summary: string; audience?: string } }) {
+export function ServiceCard({ service, index }: { service: { slug: string; title: string; summary: string; audience?: string }; index?: number }) {
   const visual = getServiceVisual(service.slug);
   const editorial = getServiceEditorial(service.slug);
-  return <Link className="service-card service-card-image" href={`/services/${service.slug}`}><Image className="service-card-image-photo" src={visual.src} alt="" fill sizes="(max-width: 740px) 100vw, (max-width: 1000px) 50vw, 33vw" /><span className="service-card-image-overlay" aria-hidden="true" /><span className="service-card-image-content"><span className="service-number">0{service.title.length % 6 + 1}</span><h3>{service.title}</h3><p>{editorial?.summary ?? service.summary}</p><span className="text-link">Explore service <Icon name="arrow" size={15} /></span></span></Link>;
+  return <Link className="service-card service-card-image" href={`/services/${service.slug}`}><Image className="service-card-image-photo" src={visual.src} alt="" fill sizes="(max-width: 740px) 100vw, (max-width: 1000px) 50vw, 33vw" /><span className="service-card-image-overlay" aria-hidden="true" /><span className="service-card-image-content"><span className="service-number">{index === undefined ? 'Service' : String(index + 1).padStart(2, '0')}</span><h3>{service.title}</h3><p>{editorial?.summary ?? service.summary}</p><span className="text-link">Explore service <Icon name="arrow" size={15} /></span></span></Link>;
 }
 
 export function PropertyCard({ property }: { property: { slug: string; publicName: string; neighbourhood: string; serviceType: string; publicSummary: string; publicVacancyState: string; facilities?: string[] } }) {
@@ -113,14 +124,24 @@ export function PropertyCard({ property }: { property: { slug: string; publicNam
  * instead of being replaced by marketing defaults, and no hard-coded operational claim (such as
  * "24/7") is displayed. With no saved metrics the band is not rendered at all.
  */
-export function StatsBand({ settings }: { settings?: Record<string, string> }) {
+export function StatsBand({ settings, overlap = false }: { settings?: Record<string, string>; overlap?: boolean }) {
   const metrics = publicMetrics(settings);
   if (!metrics.length) return null;
-  return <section className="stats-band"><div className="container stats-grid">{metrics.map((metric) => <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div></section>;
+  return <section className={`stats-band${overlap ? ' stats-overlap' : ''}`} aria-label="Safe Nest in numbers"><div className="container stats-grid">{metrics.map((metric) => <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div></section>;
 }
 
 export function UrgentHelp() {
-  return <section className="urgent-band"><div className="container urgent-inner"><div><p className="eyebrow">Need help now?</p><h2>If there is immediate danger, call 999.</h2><p>For confidential domestic abuse support, call our 24/7 line on <strong>0808 157 0000</strong>. You do not need to use the referral form.</p></div><ButtonLink href="/contact" secondary>Other ways to contact us <Icon name="arrow" size={15} /></ButtonLink></div></section>;
+  return <section className="urgent-band"><div className="container"><div className="urgent-inner"><div className="urgent-lead"><span className="urgent-icon"><Icon name="phone" size={24} /></span><div><p className="eyebrow">Need help now?</p><h2>If there is immediate danger, call 999.</h2><p>For confidential domestic abuse support, call the free, 24/7 National Domestic Abuse Helpline on <strong>0808 2000 247</strong>. You do not need to use the referral form.</p></div></div><ButtonLink href="/contact" secondary>Other ways to contact us <Icon name="arrow" size={15} /></ButtonLink></div></div></section>;
+}
+
+export function CtaPanel({ eyebrow = 'Start here', title, intro, primary = { href: '/referrals', label: 'Make a referral' }, secondary = { href: '/contact', label: 'Talk to us first' } }: { eyebrow?: string; title: string; intro: string; primary?: { href: string; label: string }; secondary?: { href: string; label: string } | null }) {
+  return <section className="section-tight"><div className="container"><div className="cta-panel reveal"><div><p className="eyebrow" style={{ color: 'var(--teal-300)' }}>{eyebrow}</p><h2>{title}</h2><p>{intro}</p></div><div className="hero-actions"><Link className="button button-light" href={primary.href}>{primary.label} <Icon name="arrow" size={15} /></Link>{secondary && <Link className="button button-secondary" href={secondary.href}>{secondary.label}</Link>}</div></div></div></section>;
+}
+
+export type FaqEntry = { question: string; answer: React.ReactNode };
+
+export function FaqList({ items }: { items: FaqEntry[] }) {
+  return <div className="faq-list">{items.map((item, index) => <details className="faq-item" key={item.question} open={index === 0}><summary>{item.question}</summary><div>{item.answer}</div></details>)}</div>;
 }
 
 export function PublicFormField({ label, name, type = 'text', required = false, placeholder, children }: { label: string; name: string; type?: string; required?: boolean; placeholder?: string; children?: React.ReactNode }) {

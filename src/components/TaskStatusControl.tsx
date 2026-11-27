@@ -12,5 +12,5 @@ export function TaskStatusControl({ taskId, status }: { taskId: string; status: 
   // Until React owns this select a change is handled by nobody: the browser moves the visible value
   // while onChange is not attached yet, so the queue would show a status that was never saved. The
   // control stays disabled for that window, exactly like every other status control in the CRM.
-  return <select aria-label="Task status" defaultValue={status} disabled={!hydrated || busy} onChange={change}><option>OPEN</option><option>IN_PROGRESS</option><option>DONE</option><option>CANCELLED</option></select>;
+  return <select aria-label="Task status" defaultValue={status} disabled={!hydrated || busy} onChange={change}><option value="OPEN">Open</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option><option value="CANCELLED">Cancelled</option></select>;
 }

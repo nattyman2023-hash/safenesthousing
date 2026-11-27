@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
 import './globals.css';
 
 const siteUrl = process.env.APP_URL ?? 'https://safenesthousing.org.uk';
@@ -51,6 +53,7 @@ const organizationSchema = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en-GB" data-scroll-behavior="smooth">
     <body>
+      <a className="skip-link" href="#main">Skip to content</a>
       {children}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
     </body>

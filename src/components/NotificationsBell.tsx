@@ -20,8 +20,10 @@ export function NotificationsBell() {
   useEffect(() => {
     if (!open) return;
     function onClick(event: MouseEvent) { if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false); }
+    function onKey(event: KeyboardEvent) { if (event.key === 'Escape') setOpen(false); }
     document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onClick); document.removeEventListener('keydown', onKey); };
   }, [open]);
 
   const items = data ? [
@@ -31,24 +33,15 @@ export function NotificationsBell() {
     { label: 'Unfilled upcoming shifts', count: data.unfilledShifts, href: '/crm/rota' }
   ].filter((item) => item.count > 0) : [];
 
-  return (
-    <div ref={rootRef} style={{ position: 'relative' }}>
-      <button className="icon-button" aria-label="Notifications" aria-expanded={open} onClick={() => setOpen((value) => !value)} style={{ position: 'relative' }}>
-        <Icon name="bell" />
-        {data && data.total > 0 && <span style={{ position: 'absolute', top: 2, right: 2, minWidth: 15, height: 15, borderRadius: 999, background: 'var(--red, #b42318)', color: '#fff', fontSize: 9, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 3px' }}>{data.total}</span>}
-      </button>
-      {open && (
-        <div role="menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', width: 260, background: '#fff', border: '1px solid #e0e9e9', borderRadius: 8, boxShadow: '0 8px 24px rgba(16,42,42,.12)', padding: 8, zIndex: 50 }}>
-          <p style={{ margin: '4px 8px 8px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', color: 'var(--muted, #5a6b6b)' }}>Needs attention</p>
-          {items.length === 0 && <p style={{ margin: '4px 8px 8px', fontSize: 12, color: 'var(--muted, #5a6b6b)' }}>Nothing needs your attention right now.</p>}
-          {items.map((item) => (
-            <Link key={item.href} href={item.href} onClick={() => setOpen(false)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px', borderRadius: 6, fontSize: 13, textDecoration: 'none', color: 'inherit' }}>
-              <span>{item.label}</span>
-              <strong style={{ fontSize: 12 }}>{item.count}</strong>
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  return <div ref={rootRef} className="popover-wrap">
+    <button className="icon-button" aria-label="Notifications" aria-expanded={open} onClick={() => setOpen((value) => !value)} style={{ position: 'relative' }}>
+      <Icon name="bell" />
+      {data && data.total > 0 && <span className="icon-badge">{data.total > 99 ? '99+' : data.total}</span>}
+    </button>
+    {open && <div role="menu" className="popover">
+      <p className="popover-title">Needs attention</p>
+      {items.length === 0 && <p className="popover-empty">Nothing needs your attention right now.</p>}
+      {items.map((item) => <Link role="menuitem" key={item.href} href={item.href} onClick={() => setOpen(false)} className="popover-item"><span>{item.label}</span><strong>{item.count}</strong></Link>)}
+    </div>}
+  </div>;
 }

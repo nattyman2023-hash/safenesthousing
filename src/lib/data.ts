@@ -34,7 +34,7 @@ export const fallbackSiteSettings: Record<string, string> = {
   'homepage.headline': 'A safe place to land. The support to move on.',
   'contact.generalEmail': 'contact@safenesthousing.org.uk',
   'contact.referralEmail': 'contact@safenesthousing.org.uk',
-  'contact.emergencyMessage': 'In immediate danger, call 999. For confidential support, call 0808 157 0000.'
+  'contact.emergencyMessage': 'In immediate danger, call 999. For confidential domestic-abuse support, call the National Domestic Abuse Helpline on 0808 2000 247.'
 };
 
 export async function getSiteSettings(): Promise<Record<string, string>> {

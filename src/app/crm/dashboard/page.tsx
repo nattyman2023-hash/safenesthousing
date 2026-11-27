@@ -3,9 +3,26 @@ import { getCrmOperationsBoard, getDashboardData } from '@/lib/data';
 import { CrmPageHeader, EmptyState, MetricCard, StatusBadge, TableCard } from '@/components/CrmUI';
 import { buildDashboardMetrics, CALENDAR_ENTRY_KIND_LABELS } from '@/lib/dashboard-domain';
 import { formatDate, formatDateTime } from '@/lib/format';
+import { getCurrentUser } from '@/lib/auth';
+import { Icon, type IconName } from '@/components/Icons';
+
+const QUICK_ACTIONS: { label: string; href: string; icon: IconName }[] = [
+  { label: 'New referral', href: '/crm/referrals/new', icon: 'clipboard' },
+  { label: 'Add client', href: '/crm/clients#new', icon: 'user' },
+  { label: 'Create task', href: '/crm/tasks#new', icon: 'check' },
+  { label: 'Log incident', href: '/crm/incidents#new', icon: 'alert' },
+  { label: 'Book appointment', href: '/crm/appointments#new', icon: 'calendar' },
+  { label: 'Referral board', href: '/crm/referrals?view=board', icon: 'columns' }
+];
+
+/** Greeting by the organisation's local hour, not the server's UTC clock. */
+function greeting(now: Date) {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/London' }).format(now));
+  return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+}
 
 export default async function CrmDashboardPage() {
-  const [board, data] = await Promise.all([getCrmOperationsBoard(), getDashboardData()]);
+  const [board, data, user] = await Promise.all([getCrmOperationsBoard(), getDashboardData(), getCurrentUser()]);
   const metrics = board ? buildDashboardMetrics({
     tasks: board.tasks,
     appointments: board.appointments,
@@ -18,12 +35,13 @@ export default async function CrmDashboardPage() {
   const today = new Date();
   return <div className="crm-page">
     <CrmPageHeader
-      eyebrow={today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+      eyebrow={`${greeting(today)}${user?.name ? `, ${user.name.split(' ')[0]}` : ''} · ${today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })}`}
       title="Operations dashboard"
       intro="Open work, the week's diary, and the safeguarding escalations that need a decision today."
       action="New referral"
       actionHref="/crm/referrals/new"
     />
+    <nav className="quick-actions" aria-label="Quick actions">{QUICK_ACTIONS.map((action) => <Link className="quick-action" href={action.href} key={action.href}><span className="quick-action-icon"><Icon name={action.icon} size={14} /></span>{action.label}</Link>)}</nav>
     {board ? <div className="metric-grid">
       {metrics.map((metric) => <Link className="metric-link" href={metric.href} key={metric.key}>
         <MetricCard label={metric.label} value={metric.value} detail={metric.detail} tone={metric.tone} icon={metric.icon} />
