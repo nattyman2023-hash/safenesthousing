@@ -33,3 +33,8 @@ export default async function ServiceDetailPage(props: { params: Promise<{ slug:
     <section className="section"><div className="container service-detail-grid"><article className="prose"><h2>What this service offers</h2><p>{intro}</p><h2>Support can include</h2><ul>{supportIncludes.map((item) => <li key={item}>{item}</li>)}</ul><h2>How support works</h2><p>{editorial?.howItWorks ?? 'We start with a conversation about what is happening now, what would make things safer, and what kind of support feels useful. From there we agree a practical next step.'}</p><h2>What progress can look like</h2><p>{editorial?.outcomes ?? 'We agree practical next steps with you and review them as your situation changes.'}</p><ButtonLink href="/referrals">Make a referral <Icon name="arrow" size={15} /></ButtonLink></article><aside className="info-card"><h3>Who it is for</h3><p>{audience}</p><h3>How to access it</h3><p>{referralRoutes}</p><h3>What we consider</h3><p>{eligibility}</p><h3>Our support model</h3><p>{editorial?.supportModel ?? 'Person-led support with planned reviews and clear safeguarding arrangements.'}</p></aside></div></section>
   </main>;
 }
+
+// Rendered on every request: services, homes, news and settings are edited in the CRM, and a
+// build-time snapshot would keep serving stale content (e.g. an empty referral menu) until the
+// next deploy.
+export const dynamic = 'force-dynamic';

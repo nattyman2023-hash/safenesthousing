@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: 'Safe Nest Housing & Support', template: '%s · Safe Nest' },
   description: 'A safe place to land. Safe Nest provides welcoming homes and practical housing support for people moving towards safety, stability, and independence.',
-  keywords: ['supported accommodation', 'housing support', 'homelessness support', 'domestic abuse support', 'refugee move-on', 'Safe Nest'],
+  keywords: ['supported accommodation', 'supported housing', 'housing support', 'Safe Nest'],
   authors: [{ name: 'Safe Nest Housing & Support' }],
   creator: 'Safe Nest Housing & Support',
   publisher: 'Safe Nest Housing & Support',

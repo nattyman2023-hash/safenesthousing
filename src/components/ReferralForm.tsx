@@ -48,7 +48,7 @@ export function ReferralForm({ services }: { services: Pick<Service, 'id' | 'tit
       <legend><span className="form-step">3</span>Their situation and needs</legend>
       <p className="form-hint">Keep it factual and limited to what we need for an initial assessment.</p>
       <div className="form-grid">
-        <div className="form-field full"><label htmlFor="serviceId">Requested service</label><select id="serviceId" name="serviceId" defaultValue="" required><option value="">Choose a service</option>{services.map((service) => <option key={service.id} value={service.id}>{service.title}</option>)}</select></div>
+        <div className="form-field full"><label htmlFor="serviceId">Requested service</label><select id="serviceId" name="serviceId" defaultValue={services.length === 1 ? services[0].id : ''} required><option value="">Choose a service</option>{services.map((service) => <option key={service.id} value={service.id}>{service.title}</option>)}</select></div>
         <div className="form-field full"><label htmlFor="currentLocation">Current location or housing situation</label><textarea id="currentLocation" name="currentLocation" required className="is-short" placeholder="e.g. sofa-surfing with a friend in Leeds" /></div>
         <div className="form-field full"><label htmlFor="housingSituation">What is happening now?</label><textarea id="housingSituation" name="housingSituation" required placeholder="Current housing, what has changed, and what feels most urgent." /></div>
         <div className="form-field full"><label htmlFor="supportNeeds">Support needs</label><textarea id="supportNeeds" name="supportNeeds" required placeholder="Anything that will help us understand how to respond well." /></div>

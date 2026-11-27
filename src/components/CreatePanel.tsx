@@ -34,7 +34,9 @@ export function CreatePanel({ title, description, defaultOpen = false, children 
     return () => { window.removeEventListener('hashchange', onHashChange); document.removeEventListener('click', onClick); };
   }, []);
 
-  return <details ref={ref} className="create-panel" open={initiallyOpen}>
+  // suppressHydrationWarning: a click on <summary> before hydration toggles `open` natively, which
+  // is the user's intent, not a rendering bug.
+  return <details ref={ref} className="create-panel" open={initiallyOpen} suppressHydrationWarning>
     <summary>
       <span className="create-panel-icon" aria-hidden="true"><Icon name="plus" size={18} /></span>
       <span className="create-panel-text"><span className="create-panel-title">{title}</span>{description && <span className="create-panel-sub">{description}</span>}</span>

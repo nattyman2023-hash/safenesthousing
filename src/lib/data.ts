@@ -28,11 +28,6 @@ import { crmDataUnavailable, reportCrmDataError } from './crm-errors';
 
 export const fallbackServices = [
   { id: 'supported-accommodation', slug: 'supported-accommodation', title: 'Supported accommodation', summary: 'A safe, settled home with practical support around you.', content: 'Our supported homes combine a real tenancy with consistent, person-led support.', audience: 'Adults who need a safe place to live while building independence.', serviceType: 'Supported accommodation' },
-  { id: 'homelessness-support', slug: 'homelessness-support', title: 'Homelessness support', summary: 'A route from crisis to a home that lasts.', content: 'We work with people who have experienced homelessness to secure safety, stability, and a next step.', audience: 'People experiencing or at risk of homelessness.', serviceType: 'Homelessness support' },
-  { id: 'care-leavers', slug: 'care-leavers', title: 'Care leavers and young people', summary: 'A steady start for young adults making their own way.', content: 'Our homes for young people blend daily life skills with the right amount of independence.', audience: 'Young people aged 18–25.', serviceType: 'Young people' },
-  { id: 'domestic-abuse', slug: 'domestic-abuse', title: 'Domestic abuse', summary: 'Confidential refuge and support, without judgement.', content: 'Our confidential refuge service offers safety, advocacy, and a plan for what comes next.', audience: 'Women and families leaving domestic abuse.', serviceType: 'Domestic abuse' },
-  { id: 'mental-health', slug: 'mental-health', title: 'Mental health', summary: 'A calm base for recovery and everyday wellbeing.', content: 'Step-down accommodation and visiting support for people moving towards greater independence.', audience: 'Adults who need a supported step between hospital and home.', serviceType: 'Mental health' },
-  { id: 'refugee-move-on', slug: 'refugee-move-on', title: 'Refugee move-on', summary: 'A welcoming home while a new chapter takes shape.', content: 'We help newly granted refugees and families establish a stable home and community connections.', audience: 'Refugees and families ready for move-on accommodation.', serviceType: 'Refugee move-on' }
 ];
 
 export const fallbackSiteSettings: Record<string, string> = {

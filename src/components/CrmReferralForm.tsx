@@ -34,7 +34,7 @@ export function CrmReferralForm({ services }: { services: { id: string; title: s
       <legend><span className="form-step">1</span>Person and service</legend>
       <div className="form-grid">
         <div className="form-field"><label htmlFor="personName">Person or permitted identifier</label><input id="personName" name="personName" required autoComplete="off" /></div>
-        <div className="form-field"><label htmlFor="serviceId">Requested service</label><select id="serviceId" name="serviceId" defaultValue="" required disabled={noServices}><option value="">Choose a service</option>{services.map((service) => <option key={service.id} value={service.id}>{service.title}</option>)}</select></div>
+        <div className="form-field"><label htmlFor="serviceId">Requested service</label><select id="serviceId" name="serviceId" defaultValue={services.length === 1 ? services[0].id : ''} required disabled={noServices}><option value="">Choose a service</option>{services.map((service) => <option key={service.id} value={service.id}>{service.title}</option>)}</select></div>
         <div className="form-field"><label htmlFor="risk">Initial risk level</label><select id="risk" name="risk" defaultValue="Medium"><option>Low</option><option>Medium</option><option>High</option></select></div>
       </div>
     </fieldset>

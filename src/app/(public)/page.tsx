@@ -16,3 +16,8 @@ export default async function HomePage() {
     <UrgentHelp />
   </main>;
 }
+
+// Rendered on every request: services, homes, news and settings are edited in the CRM, and a
+// build-time snapshot would keep serving stale content (e.g. an empty referral menu) until the
+// next deploy.
+export const dynamic = 'force-dynamic';

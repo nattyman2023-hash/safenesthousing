@@ -113,8 +113,17 @@ const MIGRATION_CHECKS = [
   { prefix: '0008_', summary: 'client profile, documents and relationships', applied: async (client) => (await clientColumns(client)).includes('phone') && (await tableNames(client, ['RelatedPerson', 'ClientRelationship'])).length === 2 },
   { prefix: '0009_', summary: 'support and housing operations', applied: async (client) => (await clientColumns(client)).includes('supportWorkerId') && (await tableNames(client, SUPPORT_OPERATION_TABLES)).length === SUPPORT_OPERATION_TABLES.length },
   { prefix: '0010_', summary: 'document descriptions', applied: async (client) => (await documentColumns(client)).includes('description') },
-  { prefix: '0011_', summary: 'document dates', applied: async (client) => (await documentColumns(client)).includes('documentDate') }
+  { prefix: '0011_', summary: 'document dates', applied: async (client) => (await documentColumns(client)).includes('documentDate') },
+  // A data guarantee rather than a schema change: every organisation must have a published
+  // Supported accommodation service, or neither referral form can be submitted. Checked on every
+  // deploy, so an organisation bootstrapped after the last deploy is fixed by the next one.
+  { prefix: '0012_', summary: 'published Supported accommodation service', applied: async (client) => organisationsMissingSupportedAccommodation(client).then((count) => count === 0) }
 ];
+
+async function organisationsMissingSupportedAccommodation(client) {
+  const rows = await client.$queryRawUnsafe(`SELECT COUNT(*) AS count FROM "Organisation" AS o WHERE NOT EXISTS (SELECT 1 FROM "Service" AS s WHERE s."organisationId" = o."id" AND s."published" = 1 AND (s."slug" = 'supported-accommodation' OR lower(trim(s."title")) = 'supported accommodation'))`);
+  return Number(rows[0]?.count ?? 0);
+}
 
 // Completion guard: every migration on disk must be registered above, so a future migration can
 // never be skipped silently by a deployment that then reports success.

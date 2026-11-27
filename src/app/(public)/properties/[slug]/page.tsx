@@ -23,3 +23,8 @@ export default async function PropertyDetailPage(props: { params: Promise<{ slug
     <section className="section"><div className="container content-grid"><div><PropertyPhoto serviceType={property.serviceType} detail /><h2>A place to feel settled</h2><p className="muted">This home is part of our {property.serviceType.toLowerCase()} service. We will talk with you about suitability, availability, and what support would feel useful.</p></div><div className="info-card"><h3>At a glance</h3><ul>{property.facilities?.map((item) => <li key={item}>{item}</li>)}</ul><h3 style={{ marginTop: 24 }}>Eligibility</h3><p>{property.eligibility}</p><h3>Availability</h3><p>{property.publicVacancyState}</p><ButtonLink href="/referrals">Enquire about this home <Icon name="arrow" size={15} /></ButtonLink></div></div></section>
   </main>;
 }
+
+// Rendered on every request: services, homes, news and settings are edited in the CRM, and a
+// build-time snapshot would keep serving stale content (e.g. an empty referral menu) until the
+// next deploy.
+export const dynamic = 'force-dynamic';

@@ -16,3 +16,8 @@ export default async function ReferralsPage() {
     <section className="section"><div className="container" style={{ maxWidth: 900 }}>{services.length === 0 && <div className="info-card" style={{ marginBottom: 24 }}><h3>Online referrals are temporarily unavailable</h3><p>We cannot accept new referrals through this form right now. Please call <strong>0808 157 0000</strong> or use the <a className="text-link" href="/contact">contact page</a> and we will respond by the safest route. If you are in immediate danger, call 999.</p></div>}<ReferralForm services={services} /></div></section>
   </main>;
 }
+
+// Rendered on every request: services, homes, news and settings are edited in the CRM, and a
+// build-time snapshot would keep serving stale content (e.g. an empty referral menu) until the
+// next deploy.
+export const dynamic = 'force-dynamic';
