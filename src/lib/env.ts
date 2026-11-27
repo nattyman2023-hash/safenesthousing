@@ -83,7 +83,7 @@ export const config = {
   appUrl: process.env.APP_URL ?? 'http://localhost:3000',
   authSecret: process.env.AUTH_SECRET ?? 'local-development-secret-change-this-please',
   fileSigningSecret: process.env.FILE_SIGNING_SECRET ?? 'local-file-signing-secret-change-this',
-  emailFrom: process.env.EMAIL_FROM ?? 'Safe Nest <hello@safenesthousing.org.uk>',
+  emailFrom: process.env.EMAIL_FROM ?? 'Safe Nest <contact@safenesthousing.org.uk>',
   timezone: process.env.ORGANISATION_TIMEZONE ?? 'Europe/London'
 };
 

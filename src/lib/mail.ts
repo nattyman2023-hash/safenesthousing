@@ -27,7 +27,22 @@ export async function mailAdapterStatusWithStoredSecrets(organisationId?: string
   return { provider: 'smtp', configured: !!process.env.SMTP_HOST && !!process.env.SMTP_PORT, authenticated: !!process.env.SMTP_USER };
 }
 
+/**
+ * Sends a transactional email. Never throws: callers send email *after* saving a record (a referral,
+ * a contact message, an invitation), so a provider outage, a suppressed recipient or a rejected
+ * address must not turn an already-saved submission into an error response that invites a duplicate
+ * resubmission. Failures are logged without the recipient address and reported as `sent: false`.
+ */
 export async function sendSafeEmail(input: { organisationId?: string; to: string; subject: string; text: string; html: string }): Promise<{ sent: boolean; messageId?: string }> {
+  try {
+    return await deliverEmail(input);
+  } catch (error) {
+    console.error(`[safe-email] delivery failed: ${error instanceof Error ? error.message : 'unknown error'}`);
+    return { sent: false };
+  }
+}
+
+async function deliverEmail(input: { organisationId?: string; to: string; subject: string; text: string; html: string }): Promise<{ sent: boolean; messageId?: string }> {
   const provider = await resolvedEmailProvider(input.organisationId);
   if (provider === 'emailit') {
     const apiKey = (input.organisationId ? await getStoredEmailitApiKey(input.organisationId) : undefined) ?? process.env.EMAILIT_API_KEY;
@@ -40,7 +55,7 @@ export async function sendSafeEmail(input: { organisationId?: string; to: string
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: config.emailFrom, to: input.to, subject: input.subject, text: input.text, html: input.html })
     });
-    if (!response.ok) throw new Error('EMAILIT_SEND_FAILED');
+    if (!response.ok) throw new Error(`EMAILIT_SEND_FAILED (HTTP ${response.status})`);
     const result = await response.json() as { id?: string; message_id?: string };
     return { sent: true, messageId: result.message_id ?? result.id };
   }

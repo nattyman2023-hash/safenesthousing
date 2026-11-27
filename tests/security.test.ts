@@ -183,6 +183,27 @@ describe('protected data validation', () => {
     expect(runtimeConfigChecks({ NODE_ENV: 'production', STORAGE_PROVIDER: 's3' }).ready).toBe(false);
   });
 
+  it('reports a rejected email as not sent instead of throwing, so saved submissions still succeed', async () => {
+    const previousProvider = process.env.EMAIL_PROVIDER;
+    const previousKey = process.env.EMAILIT_API_KEY;
+    process.env.EMAIL_PROVIDER = 'emailit';
+    process.env.EMAILIT_API_KEY = 'test-key';
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"error":"recipient suppressed"}', { status: 422 }));
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { sendSafeEmail } = await import('@/lib/mail');
+      await expect(sendSafeEmail({ to: 'suppressed@example.test', subject: 'Test', text: 'Test', html: '<p>Test</p>' })).resolves.toEqual({ sent: false });
+      fetchMock.mockRejectedValueOnce(new Error('network down'));
+      await expect(sendSafeEmail({ to: 'someone@example.test', subject: 'Test', text: 'Test', html: '<p>Test</p>' })).resolves.toEqual({ sent: false });
+      expect(errorLog.mock.calls.flat().join(' ')).not.toContain('@example.test');
+    } finally {
+      fetchMock.mockRestore();
+      errorLog.mockRestore();
+      if (previousProvider === undefined) delete process.env.EMAIL_PROVIDER; else process.env.EMAIL_PROVIDER = previousProvider;
+      if (previousKey === undefined) delete process.env.EMAILIT_API_KEY; else process.env.EMAILIT_API_KEY = previousKey;
+    }
+  });
+
   it('rejects unsafe production configuration while allowing a single-instance limiter with a warning', () => {
     const base = { NODE_ENV: 'production', APP_URL: 'https://safe-nest.example', DATABASE_URL: 'file:./prod.db', AUTH_SECRET: 'a'.repeat(40), FILE_SIGNING_SECRET: 'b'.repeat(40), RETENTION_REVIEW_SECRET: 'c'.repeat(40), SMTP_HOST: 'smtp.example', SMTP_PORT: '587', RATE_LIMIT_PROVIDER: 'memory', MALWARE_SCAN_PROVIDER: 'http', MALWARE_SCAN_URL: 'https://scanner.example/scan', MALWARE_SCAN_TOKEN: 'scanner-token' };
     const ready = runtimeConfigChecks(base);
