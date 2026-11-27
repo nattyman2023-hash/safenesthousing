@@ -322,6 +322,7 @@ h1 em, h2 em { color: var(--accent); font-style: italic; font-weight: 380; }
 .footer-urgent strong { color: #fff; }
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.12); font-size: 13.5px; }
 .footer-bottom div { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.footer-legal { margin-top: 18px; margin-bottom: 0; color: rgba(255,255,255,.5); font-size: 12.5px; line-height: 1.6; }
 .footer-bottom button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .wordmark { display: inline-flex; flex-direction: column; color: var(--navy-900); line-height: 1; }
 .wordmark span { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: -.03em; }

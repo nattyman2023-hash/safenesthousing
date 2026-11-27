@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/inter';
 import './globals.css';
+import { ORGANISATION } from '@/lib/organisation';
 
 const siteUrl = process.env.APP_URL ?? 'https://safenesthousing.org.uk';
 const featuredImage = '/images/safe-nest-featured.jpg';
@@ -43,6 +44,10 @@ const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Safe Nest Housing & Support',
+  legalName: ORGANISATION.legalName,
+  identifier: { '@type': 'PropertyValue', propertyID: 'Companies House number', value: ORGANISATION.companyNumber },
+  address: { '@type': 'PostalAddress', ...ORGANISATION.postalAddress },
+  telephone: '+44 113 460 1358',
   url: siteUrl,
   email: 'contact@safenesthousing.org.uk',
   description: 'A housing and support organisation providing welcoming homes and practical support for people moving towards safety, stability, and independence.',
