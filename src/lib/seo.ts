@@ -11,7 +11,9 @@ import { ORGANISATION } from './organisation';
  */
 export const SITE_URL = (process.env.APP_URL ?? 'https://safenesthousing.org.uk').replace(/\/+$/, '');
 export const SITE_NAME = ORGANISATION.tradingName;
-export const DEFAULT_DESCRIPTION = 'A safe place to land. Safe Nest provides welcoming homes and practical housing support for people moving towards safety, stability, and independence.';
+export const DEFAULT_DESCRIPTION = 'A safe place to land. Safe Nest provides supported accommodation in Leeds: welcoming homes and practical housing support for people moving towards safety, stability, and independence.';
+/** The area Safe Nest houses and supports people in. */
+export const AREA_SERVED = { '@type': 'City', name: 'Leeds', containedInPlace: { '@type': 'AdministrativeArea', name: 'West Yorkshire' } };
 export const DEFAULT_IMAGE = { url: '/images/safe-nest-featured.jpg', width: 1918, height: 854, alt: 'A welcoming residential street with neighbours and local support' };
 export const ORGANISATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -84,9 +86,10 @@ export function siteSchema() {
         url: `${SITE_URL}/`,
         email: ORGANISATION.email,
         telephone: '+44 113 460 1358',
-        description: 'A community interest company providing supported accommodation: welcoming homes and practical, person-led support for people moving towards safety, stability, and independence.',
+        description: 'A Leeds community interest company providing supported accommodation: welcoming homes and practical, person-led support for people moving towards safety, stability, and independence.',
         logo: { '@type': 'ImageObject', url: `${SITE_URL}/images/safe-nest-logo.png` },
         image: absoluteUrl(DEFAULT_IMAGE.url),
+        areaServed: AREA_SERVED,
         identifier: { '@type': 'PropertyValue', propertyID: 'Companies House company number', value: ORGANISATION.companyNumber },
         address: { '@type': 'PostalAddress', ...ORGANISATION.postalAddress },
         contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', telephone: '+44 113 460 1358', email: ORGANISATION.email, areaServed: 'GB', availableLanguage: 'en-GB' }]

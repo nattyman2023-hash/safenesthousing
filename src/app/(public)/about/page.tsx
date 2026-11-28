@@ -8,7 +8,7 @@ import { JsonLd } from '@/components/JsonLd';
 
 const featuredImage = getFeaturedVisual('about');
 
-const PAGE = { title: "About us", description: "Safe Nest Housing & Support is a community interest company providing supported accommodation: safe, welcoming homes with practical, person-led support.", path: '/about' };
+const PAGE = { title: "About us", description: "Safe Nest Housing & Support is a Leeds community interest company providing supported accommodation: safe, welcoming homes with practical, person-led support.", path: '/about' };
 export const metadata: Metadata = pageMetadata({ ...PAGE, image: featuredImage });
 
 export default function AboutPage() {

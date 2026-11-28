@@ -6,7 +6,7 @@ import { JsonLd } from '@/components/JsonLd';
 
 const featuredImage = getFeaturedVisual('services');
 
-const PAGE = { title: "Our services", description: "Safe Nest supported accommodation: a safe, settled home with practical, person-led support towards independence.", path: '/services' };
+const PAGE = { title: "Our services", description: "Safe Nest supported accommodation in Leeds: a safe, settled home with practical, person-led support towards independence.", path: '/services' };
 export const metadata: Metadata = pageMetadata({ ...PAGE, image: featuredImage });
 
 export default async function ServicesPage() {

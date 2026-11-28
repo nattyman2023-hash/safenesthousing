@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/seo';
 
 const featuredImage = getFeaturedVisual('referrals');
 
-const PAGE = { title: "Make a referral", description: "Refer yourself or someone you support to Safe Nest supported accommodation using our secure online form. Every referral is acknowledged within seven days.", path: '/referrals' };
+const PAGE = { title: "Make a referral", description: "Refer yourself or someone you support to Safe Nest supported accommodation in Leeds using our secure online form. Every referral is acknowledged within seven days.", path: '/referrals' };
 export const metadata: Metadata = pageMetadata({ ...PAGE, image: featuredImage });
 
 export default async function ReferralsPage() {

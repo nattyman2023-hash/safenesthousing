@@ -8,7 +8,7 @@ import type { Metadata } from 'next';
 import { JsonLd } from '@/components/JsonLd';
 import { DEFAULT_DESCRIPTION, pageMetadata, webPageSchema } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({ title: 'Safe Nest Housing & Support | Supported accommodation', description: DEFAULT_DESCRIPTION, path: '/', absoluteTitle: true });
+export const metadata: Metadata = pageMetadata({ title: 'Safe Nest Housing & Support | Supported accommodation in Leeds', description: DEFAULT_DESCRIPTION, path: '/', absoluteTitle: true });
 
 const FAQS = [
   { question: 'Who can make a referral?', text: "Referrals can come from local authorities, housing teams, health and care partners, voluntary organisations, family members, or from the person themselves. You do not need to be a professional.", answer: <p>Referrals can come from local authorities, housing teams, health and care partners, voluntary organisations, family members, or from the person themselves. You do not need to be a professional.</p> },
