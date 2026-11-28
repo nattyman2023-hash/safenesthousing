@@ -5,7 +5,10 @@ test('public visitor can move through the referral path', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /A safe place to land/i })).toBeVisible();
   await page.getByRole('link', { name: /Make a referral/i }).first().click();
   await expect(page).toHaveURL(/\/referrals$/);
-  await expect(page.getByRole('heading', { name: /next step together/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /safe place to start again/i })).toBeVisible();
+  // Referrers see who the service is for before the form.
+  await expect(page.getByRole('heading', { name: 'Who you can refer to us' })).toBeVisible();
+  await expect(page.getByText('Survivors of human trafficking and modern slavery')).toBeVisible();
 });
 
 test('logged-out visitors are sent to staff login for the CRM', async ({ page }) => {

@@ -21,3 +21,19 @@ export function publicMetrics(settings: Record<string, string> | undefined | nul
     return value ? [{ value, label }] : [];
   });
 }
+
+/**
+ * The groups of adults Safe Nest supports, as stated by the organisation. Shown at the top of the
+ * referral page so referrers can see at a glance who to refer.
+ */
+export const WHO_WE_SUPPORT = [
+  'Adults with mental health and wellbeing needs',
+  'Survivors of domestic abuse',
+  'Survivors of human trafficking and modern slavery',
+  'Refugees',
+  'Adults experiencing homelessness',
+  'Adults recovering from substance misuse',
+  'Prison leavers and care leavers',
+  'Adults at risk of abuse',
+  'Adults requiring support with independent living'
+] as const;
