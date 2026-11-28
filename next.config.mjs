@@ -8,6 +8,11 @@ const nextConfig = {
   // Prisma's native engine; together they exceed the account's thread limit and the build aborts
   // with "OS can't spawn worker thread". A small fixed pool builds reliably and just as fast here.
   experimental: { serverActions: { bodySizeLimit: '2mb' }, cpus: 2 },
+  // One canonical host for search engines: www.safenesthousing.org.uk otherwise serves a
+  // duplicate copy of every page.
+  async redirects() {
+    return [{ source: '/:path*', has: [{ type: 'host', value: 'www.safenesthousing.org.uk' }], destination: 'https://safenesthousing.org.uk/:path*', permanent: true }];
+  },
   async headers() {
     const productionHttps = process.env.NODE_ENV === 'production' && process.env.APP_URL?.startsWith('https://');
     const securityHeaders = [

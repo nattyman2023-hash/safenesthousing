@@ -2,6 +2,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Icon } from './Icons';
 import { getServiceEditorial } from '@/lib/service-content';
+import { JsonLd } from './JsonLd';
+import { breadcrumbSchema, type Crumb } from '@/lib/seo';
 import { publicMetrics } from '@/lib/public-content';
 
 type PropertyVisual = { src: string; alt: string };
@@ -77,11 +79,13 @@ export function getServiceVisual(slug?: string): PropertyVisual {
  * Inner-page hero: a calm, light header with breadcrumbs and the page image in a soft rounded
  * frame, instead of white text over a darkened photo.
  */
-export function PublicPageHero({ eyebrow, title, intro, image, imagePosition = 'center 38%', crumb, children }: { eyebrow: string; title: string; intro: string; image: PropertyVisual; imagePosition?: string; crumb?: string; children?: React.ReactNode }) {
+export function PublicPageHero({ eyebrow, title, intro, image, imagePosition = 'center 38%', crumb, breadcrumbs, children }: { eyebrow: string; title: string; intro: string; image: PropertyVisual; imagePosition?: string; crumb?: string; /** Trail after Home; the last item is this page. Also emitted as BreadcrumbList structured data. */ breadcrumbs?: Crumb[]; children?: React.ReactNode }) {
+  const trail = breadcrumbs ?? [];
   return <section className="page-hero">
     <div className="container page-hero-split">
       <div>
-        <ol className="breadcrumbs" aria-label="Breadcrumb"><li><Link href="/">Home</Link></li><li aria-current="page">{crumb ?? eyebrow}</li></ol>
+        <ol className="breadcrumbs" aria-label="Breadcrumb"><li><Link href="/">Home</Link></li>{trail.length ? trail.map((item, index) => index === trail.length - 1 ? <li key={item.path} aria-current="page">{item.name}</li> : <li key={item.path}><Link href={item.path}>{item.name}</Link></li>) : <li aria-current="page">{crumb ?? eyebrow}</li>}</ol>
+        {trail.length > 0 && <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, ...trail])} />}
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="page-hero-intro">{intro}</p>

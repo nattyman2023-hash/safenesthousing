@@ -58,7 +58,7 @@ export async function getServiceBySlug(slug: string) {
 
 export async function getPublicProperties() {
   try {
-    const rows = await db.property.findMany({ where: { published: true }, orderBy: { displayOrder: 'asc' }, select: { id: true, slug: true, publicName: true, neighbourhood: true, serviceType: true, publicSummary: true, capacity: true, publicVacancyState: true, facilities: true, eligibility: true, confidential: true } });
+    const rows = await db.property.findMany({ where: { published: true }, orderBy: { displayOrder: 'asc' }, select: { id: true, slug: true, publicName: true, neighbourhood: true, serviceType: true, publicSummary: true, capacity: true, publicVacancyState: true, facilities: true, eligibility: true, confidential: true, updatedAt: true } });
     return rows.map((row) => ({ ...row, facilities: safeJsonArray(row.facilities) }));
   } catch {
     // The public site must never invent homes or vacancy figures. A failed read is an empty register.

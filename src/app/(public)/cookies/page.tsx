@@ -2,14 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getFeaturedVisual, PublicPageHero } from '@/components/PublicUI';
 import { CookieSettingsButton } from '@/components/CookieConsent';
+import { pageMetadata } from '@/lib/seo';
 
 const featuredImage = getFeaturedVisual('cookies');
 
-export const metadata: Metadata = { title: 'Cookies', description: 'How Safe Nest uses cookies, what each one does, and how to change your choices.', openGraph: { images: [{ url: featuredImage.src, alt: featuredImage.alt }] } };
+const PAGE = { title: "Cookies", description: "How Safe Nest uses cookies, what each one does, and how to change your choices.", path: '/cookies' };
+export const metadata: Metadata = pageMetadata({ ...PAGE, image: featuredImage });
 
 export default function CookiesPage() {
   return <main>
-    <PublicPageHero eyebrow="Your choices" crumb="Cookies" title="Cookies and your privacy" intro="We keep cookies to the minimum this service needs, and nothing optional runs without your permission." image={featuredImage} />
+    <PublicPageHero breadcrumbs={[{ name: "Cookies", path: '/cookies' }]} eyebrow="Your choices" crumb="Cookies" title="Cookies and your privacy" intro="We keep cookies to the minimum this service needs, and nothing optional runs without your permission." image={featuredImage} />
     <section className="section"><div className="container prose prose-narrow">
       <h2>Your choices</h2>
       <p>When you first visit, we ask whether you are happy for us to use optional cookies. Accepting and rejecting are equally easy, optional cookies stay off until you switch them on, and you can change your mind at any time.</p>

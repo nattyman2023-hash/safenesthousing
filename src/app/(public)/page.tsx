@@ -4,13 +4,18 @@ import { getPublicProperties, getServices, getSiteSettings } from '@/lib/data';
 import { getServiceEditorial } from '@/lib/service-content';
 import { ButtonLink, CtaPanel, FaqList, getFeaturedVisual, getServiceVisual, PropertyCard, SectionHeading, ServiceCard, StatsBand, UrgentHelp } from '@/components/PublicUI';
 import { Icon } from '@/components/Icons';
+import type { Metadata } from 'next';
+import { JsonLd } from '@/components/JsonLd';
+import { DEFAULT_DESCRIPTION, pageMetadata, webPageSchema } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({ title: 'Safe Nest Housing & Support | Supported accommodation', description: DEFAULT_DESCRIPTION, path: '/', absoluteTitle: true });
 
 const FAQS = [
-  { question: 'Who can make a referral?', answer: <p>Referrals can come from local authorities, housing teams, health and care partners, voluntary organisations, family members, or from the person themselves. You do not need to be a professional.</p> },
-  { question: 'What happens after I submit a referral?', answer: <p>You get a reference number straight away. A member of our team acknowledges every referral within seven days, talks through the situation, and agrees a next step with you, whether that is a Safe Nest home, a waitlist, or a trusted signpost.</p> },
-  { question: 'Can I refer someone without sharing their name?', answer: <p>Yes. For domestic-abuse referrals you can use initials or an identifier you have agreed with the person, and tick the anonymous referral option. Share only what is safe.</p> },
-  { question: 'Is the information kept confidential?', answer: <p>Referral details are held securely and only used to assess the referral. We never publish the addresses of our homes, and access to records is restricted and logged. Our <Link href="/privacy">privacy notice</Link> explains your rights.</p> },
-  { question: 'What if someone is in danger right now?', answer: <p>Call <strong>999</strong>. The referral form is not monitored as an emergency service. For confidential domestic-abuse support, call the free 24/7 National Domestic Abuse Helpline on <strong>0808 2000 247</strong>.</p> }
+  { question: 'Who can make a referral?', text: "Referrals can come from local authorities, housing teams, health and care partners, voluntary organisations, family members, or from the person themselves. You do not need to be a professional.", answer: <p>Referrals can come from local authorities, housing teams, health and care partners, voluntary organisations, family members, or from the person themselves. You do not need to be a professional.</p> },
+  { question: 'What happens after I submit a referral?', text: "You get a reference number straight away. A member of our team acknowledges every referral within seven days, talks through the situation, and agrees a next step with you, whether that is a Safe Nest home, a waitlist, or a trusted signpost.", answer: <p>You get a reference number straight away. A member of our team acknowledges every referral within seven days, talks through the situation, and agrees a next step with you, whether that is a Safe Nest home, a waitlist, or a trusted signpost.</p> },
+  { question: 'Can I refer someone without sharing their name?', text: "Yes. For domestic-abuse referrals you can use initials or an identifier you have agreed with the person, and tick the anonymous referral option. Share only what is safe.", answer: <p>Yes. For domestic-abuse referrals you can use initials or an identifier you have agreed with the person, and tick the anonymous referral option. Share only what is safe.</p> },
+  { question: 'Is the information kept confidential?', text: "Referral details are held securely and only used to assess the referral. We never publish the addresses of our homes, and access to records is restricted and logged. Our privacy notice explains your rights.", answer: <p>Referral details are held securely and only used to assess the referral. We never publish the addresses of our homes, and access to records is restricted and logged. Our <Link href="/privacy">privacy notice</Link> explains your rights.</p> },
+  { question: 'What if someone is in danger right now?', text: "Call 999. The referral form is not monitored as an emergency service. For confidential domestic-abuse support, call the free 24/7 National Domestic Abuse Helpline on 0808 2000 247.", answer: <p>Call <strong>999</strong>. The referral form is not monitored as an emergency service. For confidential domestic-abuse support, call the free 24/7 National Domestic Abuse Helpline on <strong>0808 2000 247</strong>.</p> }
 ];
 
 export default async function HomePage() {
@@ -19,6 +24,7 @@ export default async function HomePage() {
   const primaryService = services[0];
   const editorial = primaryService ? getServiceEditorial(primaryService.slug) : undefined;
   return <main>
+    <JsonLd data={[webPageSchema({ name: 'Safe Nest Housing & Support', description: DEFAULT_DESCRIPTION, path: '/' }), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQS.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.text } })) }]} />
     <section className="hero-modern">
       <div className="container hero-modern-grid">
         <div>
